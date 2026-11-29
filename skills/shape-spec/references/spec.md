@@ -1,11 +1,12 @@
 # Spec
 
-Synthesize what the interview settled; do not interview again.
+Synthesize what the interview settled in the draft. When editing a spec in place, preserve existing case ids and technical decisions. Update the parts affected by the new product decision.
 
 ## Before writing
 
-1. Read the code the spec touches, the repo glossary, and the ADRs of the area. Use the glossary's terms throughout.
-2. Choose the seams the feature will be tested at: existing seams before new ones, the highest seam possible, as few as possible; one is ideal. For a feature with a user-facing surface, the journeys' surfaces are its seams; name only seams beyond them, such as a library's API. Check them with the user.
+1. Use the subagent's findings on the code the spec touches. If the conversation settled the decisions without a code review, have a subagent read the area first. Consult the repo glossary and the ADRs of the area, and use the glossary's terms throughout.
+2. Draft the seams the feature will be tested at. Prefer existing seams and use as few as possible at the highest level. Use the journeys' surfaces as their seams and list only those beyond them, such as a library's API.
+3. Look up the drivers and formal checks of the area as [proof.md](../../constitution/references/proof.md#drivers-and-formal-checks) says, stale or not. For a touched surface with no driver, ask the user for what only they can give, the account, the access, and where the secret lives. Record the access in `~/.agents/projects/<project>/access/<app>.md` and keep the secret in its store. The means of proof stay out of the spec.
 
 ## Template
 
@@ -46,7 +47,7 @@ What no run can prove, and why, agreed in the grill. Write "nothing" when everyt
 The public interfaces the tests will use beyond the journeys' surfaces, agreed with the user.
 
 ## Decisions
-The product decisions the grill settled that the stories do not show, such as a rule, a limit, or a policy, and the ADRs they rest on.
+The product decisions the grill settled that the stories do not show, such as a rule, a limit, or a policy. Link an ADR if the decision rests on one.
 No file paths and no code: they go stale. Exception: a snippet from a prototype that pins a decision better than prose (a state machine, a type, a schema), trimmed to the decision.
 
 ## Technical decisions

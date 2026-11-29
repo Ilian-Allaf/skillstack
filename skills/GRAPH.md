@@ -357,9 +357,9 @@ flowchart LR
 
 ### 8. Shaping a spec
 
-When an idea is too loose for `ship` to frame: several open decisions only you can make, a task too big to frame, or a heavy visual change with no visual target. `shape-spec` interviews you and writes a spec issue that `ship` then takes.
+When an idea is too loose for `ship` to frame: several open decisions only you can make, a task too big to frame, or a heavy visual change with no visual target. `shape-spec` drafts the cases as it grills you on open product decisions. You confirm the draft before it becomes the spec issue that `ship` takes.
 
-When the spec touches the shape of the code, `shape-spec` offers `shape-architecture` before the hand over, on the signals that skill lists. It sketches two shapes, asks you, and writes the decisions you make into the spec's Technical decisions; what you leave open stays the builder's. You can also launch it later on a spec issue. It asks nothing about how the app behaves: a product decision the spec lacks is named, and its hand over is `/shape-spec <issue>` instead of `/ship`.
+When the spec touches the shape of the code, `shape-spec` offers `shape-architecture` before the hand over, on the signals that skill lists. On your yes or when you launch it on a spec issue, it sketches two shapes and checks them against the spec's cases before grilling you on the technical choices. It writes the decisions you make into the spec's Technical decisions and leaves the rest to the builder. If the spec leaves a product decision open, it names the decision and hands over `/shape-spec <issue>`.
 
 ```mermaid
 flowchart LR

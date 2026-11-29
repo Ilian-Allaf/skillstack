@@ -18,27 +18,29 @@ The glossary holds terms and nothing else: no implementation details, no spec, n
 - **Challenge against the glossary.** When the user uses a term that conflicts with the repo glossary, say so at once: "Your glossary defines cancellation as X, but you seem to mean Y. Which is it?"
 - **Sharpen fuzzy words.** For an overloaded word, propose one precise term: "By account, do you mean the Customer or the User?"
 - **Test with scenarios.** Invent concrete edge cases that force the boundaries between concepts.
-- **Check against the code.** When the user says how something works, read whether the code agrees, and surface a contradiction.
+- **Check against the code.** When the user says how something works, use the subagent's findings to surface any contradiction with the code.
 - **Write as you go.** When a term is settled, update the repo glossary right then. In the project folder, write it in place. In a file the team shares, write it on a docs branch of its own: the glossary and the ADRs land through one docs PR, linked from the spec, which the user merges like any other.
 
 ## ADRs, sparingly
 
-First ask whether the code can hold the decision (`encode-lessons-in-structure`). A check goes to `add-guardrail`; a type or a structure becomes a technical decision of the spec. When the code then says all of the decision, write no ADR. When it holds the rule but not the reason, the ADR keeps only what the code cannot say, the why and the alternatives rejected, and names the check under Enforced by.
+Default to no ADR. Apply `encode-lessons-in-structure` to the intended implementation, including its types, names, constraints, and tests. Code that has yet to be written still counts. Record product behavior in the spec as decisions, journeys, or promises. Record a code shape the user settles under Technical decisions. A check goes to `add-guardrail` when it should guard a class of mistakes.
 
-For what the code cannot say, offer an ADR only when all three hold:
+Before offering an ADR, name the specific fact or reason a maintainer would still need after reading that code and its tests, and what costly mistake they could make without it. Offer one only when all three hold for that remaining context:
 
 1. **hard to reverse**: changing your mind later costs something real;
 2. **surprising without context**: a future reader would ask why;
 3. **a real trade-off**: there were real alternatives, and one was picked for a reason.
 
+For example, the spec and tests can say which recurring expenses stop when a participant leaves and which are recalculated. A choice that would otherwise keep charging the person is visible from those cases, so it needs no ADR. A database constraint kept for an external system with a migration deadline may need an ADR if the code cannot show that dependency and removing the constraint would break it.
+
 An ADR is a dated record of a decision, not a description of the present. It holds:
 
 - **Status**: `proposed`, `accepted`, `deprecated`, or `superseded by ADR-NNNN`;
 - **Applies to**: the paths whose code the decision governs, such as `src/sync/`;
-- the context, the decision, the alternatives rejected and why, and the consequences;
+- the decision in enough words to identify it, and only the context, rejected alternatives, and consequences that explain the reason the code cannot carry;
 - **Enforced by**: the check that holds the decision, when one can.
 
 Keep it true in two ways:
 
-- **Never rewrite an accepted decision.** A new decision is a new ADR that supersedes the old one; the old one gets the status `superseded by ADR-NNNN` and stays as history, binding nothing.
-- **Read before you touch.** Work that touches a path an accepted ADR applies to reads that ADR first. To propose again what an ADR rejected, cite it and say what changed since; the user decides, and a yes becomes a superseding ADR.
+- **Never rewrite an accepted decision.** When a replacement warrants an ADR under the test above, the old one gets the status `superseded by ADR-NNNN` and stays as history. If the entire old record can be retired and the replacement belongs in the spec and code, propose deprecating it and record the replacement in the spec.
+- **Read before you touch.** Work that touches a path an accepted ADR applies to reads it first. To propose again what an ADR rejected, cite it and say what changed since. The user decides whether to change the decision and retire the old record.

@@ -16,5 +16,5 @@ Left to the builder: <each decision left open, one line each>, and everything el
 - **Each decision can be checked against a diff**: a reader of the PR can say whether it holds. "Keep it simple" is not one.
 - **Only the user's decisions are numbered.** What the user left open goes under Left to the builder.
 - **A decision the spec already held**, stated by the user in the grill, keeps its id. A decision that replaces another, in a rerun or on the user's answer to a stop of `ship`, takes a new id, names the one it replaces, which leaves the list, and quotes the user's answer or links where it lives.
-- **When the user left everything to the builder**, the section keeps the default line of the spec, and the sketches stay in the project folder for the record.
-- **An ADR, sparingly**, by the three tests of `shape-spec`'s [domain.md](../../shape-spec/references/domain.md#adrs-sparingly). The decision links it; the ADR keeps the why and the alternatives rejected.
+- **When the user left everything to the builder and the spec holds no numbered decisions**, the section keeps the default line of the spec, and the sketches stay in the project folder for the record.
+- **An ADR, sparingly**, only when the decision passes the [ADR test](../../shape-spec/references/domain.md#adrs-sparingly). When there is one, the technical decision links it.

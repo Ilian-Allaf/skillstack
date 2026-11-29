@@ -283,6 +283,7 @@ When a skill changes, update its section here, in the same PR.
 - The rounds and the frontier of `references/questions.md` come from `shape-spec`'s grill, so from Matt Pocock `grilling`. The design method, sketching in code and the red flags, comes from pstack `architect` (Lauren Tan), through `skills/constitution/references/architecture.md`.
 - 2026-11-28, ours, from a first run on a real codebase: without a spec issue, the skill stops and sends to `/shape-spec` instead of writing the spec.
 - 2026-11-28, [ADR 0027](adr/0027-behavior-is-settled-in-the-spec-the-shape-in-the-architecture.md), ours: a product decision the spec lacks is sent back to `/shape-spec`, never asked here.
+- 2026-11-29, ours, from the review of the Spliit participant departure spec: check sketches against the cases before the first round, ask only what the viable sketches support, and carry open product decisions into the handover.
 
 ## `skills/shape-spec/SKILL.md`
 
@@ -294,11 +295,13 @@ When a skill changes, update its section here, in the same PR.
 
 - 2026-11-27, [ADR 0024](adr/0024-the-architecture-is-shaped-apart-from-the-intent.md), ours: the hand over looks for the signals of `shape-architecture` and offers it.
 - 2026-11-28, [ADR 0027](adr/0027-behavior-is-settled-in-the-spec-the-shape-in-the-architecture.md), ours: a spec issue with an open product decision is grilled again and edited in place.
+- 2026-11-29, ours: one confirmation of the spec draft before it goes to the tracker, including the seams.
 
 ## `skills/shape-spec/references/domain.md`
 
 - Source: Matt Pocock `domain-modeling`.
 - 2026-11-24: ours, from pstack's `encode-lessons-in-structure` order (Lauren Tan): an ADR records only what the code cannot say. The code holds the decision first, and the ADR keeps the why.
+- 2026-11-29, ours, from the Spliit participant departure spec: apply the ADR test to the intended code and tests, and identify the lasting context a maintainer would otherwise miss. The spec keeps product decisions and the approved code shape. Its completion criteria treat ADRs and the docs PR as optional.
 
 ## `skills/shape-spec/references/grill.md`
 
@@ -309,11 +312,13 @@ When a skill changes, update its section here, in the same PR.
 - 2026-11-28, from a second run on a real codebase: the round's format, ❓ and ➡️ lines separated by `---`, is Matt Pocock `grilling`'s, as written. The round alone in its message, and the recommendation never inside the body, are ours.
 - 2026-11-28, ours, from a third run on a real codebase: the interviewer reads no code itself, and a subagent that returns while a round waits sends nothing new. Three runs with the same skill files and no code to read all kept the format; the run that read the code itself lost it.
 - 2026-11-28, [ADR 0027](adr/0027-behavior-is-settled-in-the-spec-the-shape-in-the-architecture.md), ours: the branch What the code already does, whose collisions become the product questions.
+- 2026-11-29, ours, from the review of the Spliit participant departure spec: draft the cases during the grill and use them to find open product decisions. Once fact-finding is complete, the draft confirmation covers the bar set by ADR 0019 and includes any visual targets.
 
 ## `skills/shape-spec/references/map.md`
 
 - Source: Matt Pocock `wayfinder`.
 - That keeps the map clear of the problem Ray Amjad describes: implementation split across agents that turn out to be tangled.
+- 2026-11-29, ours: confirm a map decision with the user before recording it, keeping that confirmation local to the decision.
 
 ## `skills/shape-spec/references/spec.md`
 
@@ -322,6 +327,7 @@ When a skill changes, update its section here, in the same PR.
 - 2026-11-25, [ADR 0020](adr/0020-a-heavy-visual-change-is-specified-by-a-target.md), ours: the Visual targets section, numbered `V1`, still or motion, with its design mode, measured checks, and bans. The motion target's effect list follows Cook's one line per effect (`references/target-and-bar.md`).
 
 - 2026-11-27, [ADR 0024](adr/0024-the-architecture-is-shaped-apart-from-the-intent.md), ours: the Technical decisions section, numbered `D1`; the Decisions section keeps the product decisions.
+- 2026-11-29, ours: draft the seams for the same confirmation as the journeys and promises. The lookup of drivers and formal checks from ADR 0019 also applies when drafting from an already settled conversation. A product edit in place preserves case ids and technical decisions.
 
 ## `skills/ship/references/clean.md`
 
