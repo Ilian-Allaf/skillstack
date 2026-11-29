@@ -38,7 +38,7 @@ Each issue holds one question, sized to one session, and a label for its type:
 | `decision:research` | a fact outside the repo | a fresh subagent, alone; findings on a branch that is never merged |
 | `decision:task` | manual work that blocks a decision: an account, an access, a data export | the agent alone when it can, else the user |
 
-A grill decision, and a prototype decision of look or feel, resolve only with the user. A prototype decision of fact resolves by its observation, recorded with its evidence. An agent never answers its own questions without one or the other.
+A grill decision, and a prototype decision of look or feel, resolve only with the user. Confirm a grill decision with the user before recording it. A prototype decision of fact resolves by its observation, recorded with its evidence. An agent never answers its own questions without one or the other.
 
 Blocking uses the tracker's own blocking link, as the tracker file says, so the user sees in the tracker what can start now. The **frontier** is the open, unblocked, unassigned decisions. A session claims one by assigning it first.
 
