@@ -83,6 +83,7 @@ When a skill changes, update its section here, in the same PR.
 - (tstack)
 - 2026-11-20, second coherence audit: the verifier's verdict keeps ADR 0003's other family when the harness offers one.
 - 2026-11-25, [ADR 0020](adr/0020-a-heavy-visual-change-is-specified-by-a-target.md): the capability to search real UI references, after the MCP server of captured sites Eric Tech's video recommends, and the browser tool it shows; the fallbacks, the capability to record a page and cut a video into frames (after Cook's frame extraction), and the critics' row in Model per role are ours.
+- 2026-12-07, ours, after a real run whose demo stayed a plain link: attaching a capture or a video so it plays has a tested method, the code host's user attachments, through `gh pr create --attach` on `gh` 2.99 or later or `ship/scripts/attach_media.py` on an older `gh`. The release asset and branch link fallback is removed.
 
 ## `skills/constitution/references/languages/typescript.md`
 
@@ -99,6 +100,7 @@ When a skill changes, update its section here, in the same PR.
 - (pstack `opening-a-pr`)
 - 2026-11-20: the Design section, from pstack `architect`, whose rationale ships beside the sketch.
 - 2026-11-20: the task's issue linked at the top, `Closes` on the PR that completes it and `Part of` on an earlier unit. Ours: pstack has no linking rule; the closing keywords are GitHub's and GitLab's own.
+- 2026-12-07, ours, after a real run whose draft release asset rendered as a link: a video plays only as a bare user-attachments URL alone in its paragraph, and release, `blob`, `raw`, branch, and CI artifact URLs are banned as stand-ins. `attach_media.py --check-body` holds the rule.
 
 ## `skills/constitution/references/principles.md` and `principles/`
 
@@ -334,7 +336,7 @@ When a skill changes, update its section here, in the same PR.
 - Source: pstack `no-comments` and its `comment-sicko` agent (Lauren Tan). Adapted: constraint encodings go to `/add-guardrail` instead of an inline approval.
 - 2026-11-22: the single retry after an invalid report comes from `no-comments`. Proposal-only patches and retaining uncertain comments until their symbols are traced are our experiment in protecting public contracts; pstack's original deletes on doubt. See First-use corrections below.
 
-## `skills/ship/SKILL.md`, `skills/ship/references/verification.md`, and `skills/ship/scripts/check_evidence.py`
+## `skills/ship/SKILL.md`, `skills/ship/references/verification.md`, `skills/ship/scripts/check_evidence.py`, and `skills/ship/scripts/attach_media.py`
 
 - 2026-11-23: ours, [ADR 0018](adr/0018-a-verdict-covers-the-tested-base-and-head.md), based on our executed counterexample: an unchanged patch id after a conflict-free rebase can hide changed behavior. Verdicts record full base and head SHAs, rules, and replay setup; reuse follows that identity.
 
@@ -342,6 +344,7 @@ When a skill changes, update its section here, in the same PR.
 - 2026-11-23: ours, [ADR 0017](adr/0017-a-formal-check-guards-every-task-that-touches-its-code.md): build's Done when requires each altered formal check to describe the head.
 - 2026-11-24, [ADR 0019](adr/0019-the-spec-sets-the-bar-and-a-task-builds-the-proof-it-lacks.md), ours: the frame builds the proof the task lacks first, and the evidence record lists the spec's ids in `spec_ids`; `check_evidence.py` fails when one is not a case.
 - 2026-11-25, [ADR 0020](adr/0020-a-heavy-visual-change-is-specified-by-a-target.md), ours: `check_evidence.py` accepts visual target ids, `V1`, and fails when one has no case. The glossary gains heavy visual change, visual target, effect list, design mode, target loop, and critic.
+- 2026-12-07, ours, after a real run whose demo never played: `attach_media.py` uploads through the code host's user attachments and prints the bare URL, and its `--check-body` rejects a video that would render as a link. Step 6 of `ship` says the demo plays in the PR page. Tests live in `tools/test_attach_media.py`.
 
 ## `skills/ship/references/design.md`
 
