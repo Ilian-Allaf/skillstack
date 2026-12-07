@@ -2,12 +2,14 @@
 
 Usage:
   python -I attach_media.py <file> [--repo <owner/name>] [--type <mime>]
-  python -I attach_media.py --check-body <body.md>
+  python -I attach_media.py --check-body <body.md> [--captures]
 
 The upload posts the file to GitHub's user attachments and prints one line: the
 bare URL to put alone in a paragraph of the PR body. A release asset, blob,
-raw, branch, or CI artifact URL renders as a link, so --check-body rejects it.
-A URL or a tag inside inline code or a fenced block renders as text, so the
+raw, branch, or CI artifact URL never plays, and neither does a URL that differs
+from the bare one in case, scheme, or shape, so --check-body rejects them. An
+image embed can never play a video; pass --captures when the body's image
+embeds are screenshots. A URL or a tag inside code renders as text, so the
 check ignores it. Uploading needs `gh`, logged in or given GH_TOKEN or
 GITHUB_TOKEN; checking a body needs no network access.
 """
@@ -40,18 +42,23 @@ VIDEO_SUFFIXES = {".mp4", ".mov", ".webm"}
 UPLOAD_HOST = "https://uploads.github.com"
 IMAGE_BYTES = 10 * 1024 * 1024
 VIDEO_BYTES = 100 * 1024 * 1024
-URL_RE = re.compile(r"^https://github\.com/user-attachments/assets/[0-9a-fA-F-]{36}$")
-# A prefix, so a URL with trailing punctuation is still read as media and refused.
-ASSET_PREFIX_RE = re.compile(r"^https://github\.com/user-attachments/assets/[0-9a-fA-F-]{36}")
-URL_TEXT_RE = re.compile(r"https?://[^\s)>\]]+")
-IMAGE_EMBED_RE = re.compile(
-    r"!\[[^\]]*\]\((https://github\.com/user-attachments/assets/[0-9a-fA-F-]{36})\)"
-)
+UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+# The one shape the page plays. Case and scheme are part of it: the host and the
+# id are lowercase, and a URL that differs gives a link or a broken embed instead.
+URL_RE = re.compile(rf"^https://github\.com/user-attachments/assets/{UUID}$")
+# Wide on purpose, so a URL that differs from URL_RE is still read as media, and
+# refused, rather than slipping through as neither media nor prose.
+ASSET_PREFIX_RE = re.compile(r"(?i)^https?://github\.com/user-attachments/assets/[0-9a-f-]+")
+RELEASE_URL_RE = re.compile(r"(?i)/releases/download/")
+URL_TEXT_RE = re.compile(r"(?i)https?://[^\s)>\]]+")
+IMAGE_EMBED_RE = re.compile(r"(?i)!\[[^\]]*\]\(\s*<?([^\s)>]+)")
 VIDEO_TAG_RE = re.compile(r"<video\b", re.IGNORECASE)
 PARAGRAPH_SPLIT_RE = re.compile(r"\n[ \t]*\n")
 # Code renders as text, so a URL or a tag inside it can never become a player.
-FENCE_RE = re.compile(r"(?ms)^[ \t]*```.*?(?:^[ \t]*```[ \t]*$|\Z)")
+FENCE_RE = re.compile(r"(?ms)^[ \t]*(`{3,}|~{3,})[^\n]*\n.*?(?:^[ \t]*\1[ \t]*$|\Z)")
 CODE_SPAN_RE = re.compile(r"`[^`\n]*`")
+# A line indented four spaces or a tab, after a blank line, opens a code block.
+INDENTED_CODE_RE = re.compile(r"^(?: {4}|\t)")
 
 
 class Error(Exception):
@@ -102,41 +109,59 @@ def is_video_url(url: str) -> bool:
         return False
 
 
+def is_asset_url(url: str) -> bool:
+    return bool(ASSET_PREFIX_RE.match(url))
+
+
+def is_media_url(url: str) -> bool:
+    return is_asset_url(url) or bool(RELEASE_URL_RE.search(url)) or is_video_url(url)
+
+
 def paragraphs(text: str):
     """Yield each paragraph with the line it starts on, ignoring code."""
     text = FENCE_RE.sub(lambda match: "\n" * match.group(0).count("\n"), text)
     start = 0
     for match in PARAGRAPH_SPLIT_RE.finditer(text):
         line = text.count("\n", 0, start) + 1
-        yield line, CODE_SPAN_RE.sub("", text[start : match.start()])
+        yield line, text[start : match.start()]
         start = match.end()
-    yield text.count("\n", 0, start) + 1, CODE_SPAN_RE.sub("", text[start:])
+    yield text.count("\n", 0, start) + 1, text[start:]
 
 
-def check_body(text: str) -> list[str]:
-    """Report every paragraph that would render a video as a link."""
+def check_body(text: str, captures: bool = False) -> list[str]:
+    """Report every paragraph whose video would not play in the page."""
     errors: list[str] = []
     for line, paragraph in paragraphs(text):
-        stripped = paragraph.strip()
+        # A paragraph opening with an indent is a code block, shown as text.
+        if INDENTED_CODE_RE.match(paragraph):
+            continue
+        stripped = CODE_SPAN_RE.sub("", paragraph).strip()
         if not stripped:
             continue
-        # An image embed renders inline, so it is not a media paragraph.
+        # An asset URL carries no type, so an embed may hide the demo as a
+        # broken image; only the author can say every embed is a screenshot.
+        embeds = [url for url in IMAGE_EMBED_RE.findall(stripped) if is_media_url(url)]
+        if embeds and not (captures and all(URL_RE.match(url) for url in embeds)):
+            errors.append(
+                f"line {line}: an image embed never plays a video, and a release "
+                "asset, blob, raw, branch, or CI artifact URL never plays at all. "
+                "Fix: put the demo's bare https://github.com/user-attachments/assets/<uuid> "
+                "URL alone in its paragraph, or pass --captures when every image "
+                "embed is a screenshot."
+            )
+            continue
         without_images = IMAGE_EMBED_RE.sub("", stripped)
-        media = [
-            url
-            for url in URL_TEXT_RE.findall(without_images)
-            if ASSET_PREFIX_RE.match(url) or is_video_url(url)
-        ]
+        media = [url for url in URL_TEXT_RE.findall(without_images) if is_media_url(url)]
         if not media and not VIDEO_TAG_RE.search(without_images):
             continue
         if len(media) == 1 and stripped == media[0] and URL_RE.match(stripped):
             continue
         errors.append(
-            f"line {line}: media here renders as a link, or shares its paragraph, "
-            "so a video would stay a link. "
-            "Fix: put the bare https://github.com/user-attachments/assets/<uuid> "
-            "URL alone in its paragraph; a release asset, blob, raw, branch, or "
-            "CI artifact URL never plays."
+            f"line {line}: this media is not the bare "
+            "https://github.com/user-attachments/assets/<uuid> URL alone in its "
+            "paragraph, so the demo may not play. Fix: put that URL, lowercase and "
+            "as the upload printed it, alone in its paragraph; a release asset, "
+            "blob, raw, branch, or CI artifact URL never plays."
         )
     return errors
 
@@ -270,6 +295,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repo", help="owner/name; default: the current repo")
     parser.add_argument("--type", dest="media_type", help="the file's MIME type")
     parser.add_argument("--check-body", type=Path, help="check a PR body file and exit")
+    parser.add_argument(
+        "--captures",
+        action="store_true",
+        help="with --check-body: every image embed of an uploaded file is a screenshot",
+    )
     arguments = parser.parse_args(argv)
 
     if arguments.check_body:
@@ -282,7 +312,7 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return 1
-        errors = check_body(text)
+        errors = check_body(text, arguments.captures)
         for error in errors:
             print(error, file=sys.stderr)
         return 1 if errors else 0

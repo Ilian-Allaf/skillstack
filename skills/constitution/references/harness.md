@@ -16,7 +16,7 @@ Skills name a capability, never a tool. This table maps each capability to the t
 | record a page in a browser, and cut a video into frames | to confirm: the preview recording tools; `ffmpeg` when installed. Without it, a motion reference's effect list comes from the user's words, and a motion target's case goes under Not verified | to confirm, same fallback | to confirm, same fallback |
 | ask the user a question | `AskUserQuestion` | `AskUserQuestion` | `request_user_input` |
 | read a session transcript | to confirm | `~/.claude/projects/<project>/<session>.jsonl` | to confirm |
-| attach a video or image to a PR so it plays in the page | tested: the upload [pr-format.md](pr-format.md) names, `gh pr create --attach` on `gh` 2.99 or later, else `ship/scripts/attach_media.py` | same, where `gh` is on its PATH | same, where `gh` is on its PATH |
+| attach a video or image to a PR so it plays in the page | tested: the upload [pr-format.md](pr-format.md) names, `gh pr create --attach` on `gh` 2.99 or later, else `ship/scripts/attach_media.py` | to confirm: the same command, where `gh` is on its PATH | to confirm: the same command, where `gh` is on its PATH |
 | block the merge | a `PreToolUse` hook | a `PreToolUse` hook | to confirm |
 | cap the cost of a run | to confirm | to confirm | to confirm |
 

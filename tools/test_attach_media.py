@@ -136,8 +136,51 @@ class BodyTest(unittest.TestCase):
         errors = MODULE.check_body(f"## Demo\n\n![demo]({RELEASE})\n")
         self.assertEqual(1, len(errors))
 
-    def test_an_image_embed_passes_inline(self):
-        self.assertEqual([], MODULE.check_body(f"## Coverage\n\n![shot]({URL})\n"))
+    def test_the_uploaded_video_inside_an_image_embed_fails(self):
+        errors = MODULE.check_body(f"## Demo\n\n![demo]({URL})\n")
+        self.assertEqual(1, len(errors))
+        self.assertIn("--captures", errors[0])
+
+    def test_a_screenshot_embed_passes_with_captures(self):
+        body = f"## Coverage\n\n![shot]({URL})\n"
+        self.assertEqual([], MODULE.check_body(body, captures=True))
+
+    def test_a_release_embed_fails_even_with_captures(self):
+        errors = MODULE.check_body(f"## Demo\n\n![demo]({RELEASE})\n", captures=True)
+        self.assertEqual(1, len(errors))
+
+    def test_an_embed_of_a_plain_image_passes(self):
+        body = "## Coverage\n\n![shot](https://example.com/shot.png)\n"
+        self.assertEqual([], MODULE.check_body(body))
+
+    def test_a_truncated_asset_id_fails(self):
+        self.assertEqual(1, len(MODULE.check_body(f"## Demo\n\n{URL[:-4]}\n")))
+
+    def test_an_uppercase_host_fails(self):
+        url = URL.replace("github.com", "GITHUB.COM")
+        self.assertEqual(1, len(MODULE.check_body(f"## Demo\n\n{url}\n")))
+
+    def test_an_uppercase_id_fails(self):
+        url = URL.replace(UUID, UUID.upper())
+        self.assertEqual(1, len(MODULE.check_body(f"## Demo\n\n{url}\n")))
+
+    def test_an_http_scheme_fails(self):
+        url = URL.replace("https://", "http://")
+        self.assertEqual(1, len(MODULE.check_body(f"## Demo\n\n{url}\n")))
+
+    def test_an_autolink_fails(self):
+        self.assertEqual(1, len(MODULE.check_body(f"## Demo\n\n<{URL}>\n")))
+
+    def test_a_release_asset_without_a_video_suffix_fails(self):
+        url = "https://github.com/owner/repo/releases/download/untagged-1/demo.mkv"
+        self.assertEqual(1, len(MODULE.check_body(f"## Demo\n\n{url}\n")))
+
+    def test_a_url_in_an_indented_code_block_passes(self):
+        self.assertEqual([], MODULE.check_body(f"## Demo\n\n    {RELEASE}\n"))
+        self.assertEqual([], MODULE.check_body(f"## Demo\n\n\t{RELEASE}\n"))
+
+    def test_a_url_in_a_tilde_fence_passes(self):
+        self.assertEqual([], MODULE.check_body(f"## Demo\n\n~~~\n{RELEASE}\n~~~\n"))
 
     def test_a_video_tag_fails(self):
         errors = MODULE.check_body(f'## Demo\n\n<video src="{URL}"></video>\n')
@@ -187,6 +230,13 @@ class MainTest(unittest.TestCase):
             body = Path(folder) / "body.md"
             body.write_text(f"## Demo\n\n{RELEASE}\n", encoding="utf-8")
             self.assertEqual(1, MODULE.main(["--check-body", str(body)]))
+
+    def test_captures_flag_accepts_a_screenshot_embed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            body = Path(folder) / "body.md"
+            body.write_text(f"## Coverage\n\n![shot]({URL})\n", encoding="utf-8")
+            self.assertEqual(1, MODULE.main(["--check-body", str(body)]))
+            self.assertEqual(0, MODULE.main(["--check-body", str(body), "--captures"]))
 
     def test_a_missing_body_says_what_to_do(self):
         with tempfile.TemporaryDirectory() as folder:
