@@ -175,6 +175,15 @@ class BodyTest(unittest.TestCase):
         url = "https://github.com/owner/repo/releases/download/untagged-1/demo.mkv"
         self.assertEqual(1, len(MODULE.check_body(f"## Demo\n\n{url}\n")))
 
+    def test_a_video_beside_inline_code_fails(self):
+        errors = MODULE.check_body(f"## Demo\n\n`Watch` {URL}\n")
+        self.assertEqual(1, len(errors))
+
+    def test_a_ci_artifact_link_fails(self):
+        artifact = "https://github.com/owner/repo/actions/runs/123/artifacts/456"
+        self.assertEqual(1, len(MODULE.check_body(f"## Demo\n\n[Watch the demo]({artifact})\n")))
+        self.assertEqual(1, len(MODULE.check_body(f"## Demo\n\n{artifact}\n")))
+
     def test_a_url_in_an_indented_code_block_passes(self):
         self.assertEqual([], MODULE.check_body(f"## Demo\n\n    {RELEASE}\n"))
         self.assertEqual([], MODULE.check_body(f"## Demo\n\n\t{RELEASE}\n"))

@@ -50,6 +50,7 @@ URL_RE = re.compile(rf"^https://github\.com/user-attachments/assets/{UUID}$")
 # refused, rather than slipping through as neither media nor prose.
 ASSET_PREFIX_RE = re.compile(r"(?i)^https?://github\.com/user-attachments/assets/[0-9a-f-]+")
 RELEASE_URL_RE = re.compile(r"(?i)/releases/download/")
+ARTIFACT_URL_RE = re.compile(r"(?i)/actions/runs/\d+/artifacts/")
 URL_TEXT_RE = re.compile(r"(?i)https?://[^\s)>\]]+")
 IMAGE_EMBED_RE = re.compile(r"(?i)!\[[^\]]*\]\(\s*<?([^\s)>]+)")
 VIDEO_TAG_RE = re.compile(r"<video\b", re.IGNORECASE)
@@ -114,7 +115,12 @@ def is_asset_url(url: str) -> bool:
 
 
 def is_media_url(url: str) -> bool:
-    return is_asset_url(url) or bool(RELEASE_URL_RE.search(url)) or is_video_url(url)
+    return (
+        is_asset_url(url)
+        or bool(RELEASE_URL_RE.search(url))
+        or bool(ARTIFACT_URL_RE.search(url))
+        or is_video_url(url)
+    )
 
 
 def paragraphs(text: str):
@@ -154,7 +160,9 @@ def check_body(text: str, captures: bool = False) -> list[str]:
         media = [url for url in URL_TEXT_RE.findall(without_images) if is_media_url(url)]
         if not media and not VIDEO_TAG_RE.search(without_images):
             continue
-        if len(media) == 1 and stripped == media[0] and URL_RE.match(stripped):
+        # Compare with the paragraph as written: code beside the URL still
+        # shares its paragraph, and the page then shows a link.
+        if len(media) == 1 and paragraph.strip() == media[0] and URL_RE.match(media[0]):
             continue
         errors.append(
             f"line {line}: this media is not the bare "
