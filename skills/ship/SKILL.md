@@ -22,7 +22,7 @@ You are the builder. Carry this task to a PR the user can assess in two minutes,
 
 A question goes to [investigate](../investigate/SKILL.md) instead, which opens no PR. Inside a task you call it and go on: diagnosis for a symptom you cannot reproduce, prototype for a choice a run can settle. A diagnosis with no trigger that fires stops the task, with what would make it reproduce and no PR. Several open decisions are the user's: stop, and propose `/shape-spec`.
 
-The light path: for a `low` task, keep step 1 to the restatement and `done_when`, and keep the proof short.
+The light path: for a `low` task, keep step 1 to the restatement and `done_when`, and the proof short.
 
 When the build budget runs out, a second sketch is scrapped, or the build contradicts a technical decision, open the PR as step 6 does, as `needs-human` with the summary (rule 8).
 
@@ -37,14 +37,14 @@ When the build budget runs out, a second sketch is scrapped, or the build contra
 3. **Clean.** Remove slop, then spawn the comment hunter and fix each `MUST KILL` at the root, as [references/clean.md](references/clean.md) describes. A mistake you made twice in this task, and each constraint comment, goes to the user as a candidate for `/add-guardrail`.
    Done when: lint, types, and tests are green, and every `MUST KILL` is fixed or has an issue.
 
-4. **Prove every case.** Script each case and run it on the base and the head through the user's path, with the driver of each touched surface (see proof.md). Fill the coverage table with the best evidence per case. Record the demo and draw the state chart when [coverage.md](../constitution/references/coverage.md) asks for them, and update the feature map file of any journey the change alters.
+4. **Prove every case.** Script each case and run it on the base and the head through the user's path, with the driver of each touched surface (see proof.md). Fill the coverage table with the best evidence per case. Record the demo and draw the state chart when [coverage.md](../constitution/references/coverage.md) asks, and update the feature map file of any journey the change alters.
    Done when: every case has replayable evidence in the table or a line under Not verified, and `done_when` reached the level proof.md requires.
 
 5. **Analyze impact.** For `medium` and `high`, run [analyze-impact](../analyze-impact/SKILL.md) on your diff. Add its catching test to the PR, and any new case it finds to the coverage table. Fix confirmed risks that are in scope; open issues for the others.
    Done when: the safety fact is at level 4 or marked `unproven`, and every confirmed risk is fixed or has an issue.
 
-6. **Open the PR.** [Audit activity and check evidence](references/verification.md), then push and open in [the PR format](../constitution/references/pr-format.md), linking an issue task.
-   Done when: the formatted PR is open and the evidence check passes, or discrepancies are attached to a `needs-human` draft.
+6. **Open the PR.** [Audit activity and check evidence](references/verification.md), then push and open in [the PR format](../constitution/references/pr-format.md), linking the issue.
+   Done when: the formatted PR is open, its demo plays, and the evidence check passes, or discrepancies are attached to a `needs-human` draft.
 
 7. **Get a verdict.** Spawn a fresh verifier (see Roles in the constitution) to run [verify-pr](../verify-pr/SKILL.md) with the brief its step 1 lists, and write the outcome on the PR's Verdict line. On a FAIL, go back to step 2 with its run, or dispute it as verify-pr describes, once per PR. An axis INCONCLUSIVE means `needs-human`, with what would make the lane runnable. The budget is 2 FAIL verdicts.
    Done when: both axes pass on the current base and head, or the PR is `needs-human`: budget spent, FAIL upheld, or an axis INCONCLUSIVE.
